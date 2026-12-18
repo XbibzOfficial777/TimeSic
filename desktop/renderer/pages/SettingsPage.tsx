@@ -68,7 +68,7 @@ export function SettingsPage() {
                            value={data.settings.volume}
                            onChange={handleVolume}
                            className="volume-slider"
-                           id="volume-slider"
+                           id="settings-volume-slider"
                            aria-label="Volume" />
                     <span className="volume-value">{Math.round(data.settings.volume * 100)}%</span>
                 </div>
