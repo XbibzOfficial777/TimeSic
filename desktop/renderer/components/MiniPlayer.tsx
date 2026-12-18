@@ -44,13 +44,16 @@ export function MiniPlayer({ track, loading, error, progress, onToggle, onNext, 
     );
 }
 
-function svgIcon(name: string): string {
+function svgIcon(name: string) {
     const icons: Record<string, string> = {
         play: '<path d="m8 4 12 8-12 8Z" fill="currentColor" stroke="none"/>',
         pause: '<path d="M7 4v16M17 4v16" stroke-width="5" fill="none"/>',
         next: '<path d="m3 5 12 7-12 7Z" fill="currentColor"/><path d="M19 5v14" stroke-width="3"/>',
         prev: '<path d="m21 5-12 7 12 7Z" fill="currentColor"/><path d="M5 5v14" stroke-width="3"/>',
     };
-    return `<svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true">${icons[name]}</svg>`;
+    return (
+        <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
+             dangerouslySetInnerHTML={{ __html: icons[name] }} />
+    );
 }
 import React from 'react';

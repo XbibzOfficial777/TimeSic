@@ -192,7 +192,7 @@ export function PlayerSheet({
     );
 }
 
-function svgIcon(name: string): string {
+function svgIcon(name: string) {
     const icons: Record<string, string> = {
         down: '<path d="m5 9 7 7 7-7"/>',
         download: '<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>',
@@ -205,5 +205,8 @@ function svgIcon(name: string): string {
         prev: '<path d="m21 5-12 7 12 7Z" fill="currentColor"/><path d="M5 5v14" stroke-width="3"/>',
         plus: '<path d="M12 5v14M5 12h14"/>',
     };
-    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name] ?? icons.play}</svg>`;
+    return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
+             dangerouslySetInnerHTML={{ __html: icons[name] ?? icons.play }} />
+    );
 }
