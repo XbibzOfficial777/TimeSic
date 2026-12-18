@@ -186,11 +186,23 @@ jobs:
         working-directory: desktop
       - run: npm run prepare:engine
         working-directory: desktop
+      - name: Build React renderer
+        working-directory: desktop
+        run: npx vite build
+      - name: Install Playwright Chromium
+        working-directory: desktop
+        run: npx playwright install chromium --with-deps
+      - name: Prepare display and virtual audio sink
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pulseaudio xvfb
+          pulseaudio --start --exit-idle-time=-1 --load="module-null-sink sink_name=mochi_online sink_properties=device.description=MochiOnline"
+          echo "PULSE_SERVER=unix:/run/user/$(id -u)/pulse/native" >> "$GITHUB_ENV"
       - run: npm run test:online || echo '::warning::Online service check failed; local playback remains the release gate.'
         working-directory: desktop
       - name: Verify real YouTube playback in the application
         working-directory: desktop
-        run: MOCHI_ONLINE=1 npm run test:desktop -- -g 'online search' || echo '::warning::YouTube playback check failed; online features depend on the external service.'
+        run: MOCHI_ONLINE=1 xvfb-run -a -s "-screen 0 1920x1080x24" npm run test:desktop -- -g 'online search' || echo '::warning::YouTube playback check failed; online features depend on the external service.'
         env:
           CI: 'true'
       - uses: actions/upload-artifact@v6
