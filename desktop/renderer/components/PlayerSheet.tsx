@@ -8,7 +8,7 @@ interface Props {
     open: boolean;
     onClose: () => void;
     track: Track | null;
-    playback: PlaybackController;
+    playback: PlaybackController | null;
     queue: Track[];
     queueIndex: number;
     onToggle: () => void;
@@ -31,10 +31,12 @@ export function PlayerSheet({
     const [showPlaylistDialog, setShowPlaylistDialog] = useState(false);
     const [playlistName, setPlaylistName] = useState('');
 
-    const isLiked = track ? data.liked.includes(track.id) : false;
+    if (!open || !track || !playback) return null;
+
+    const isLiked = data.liked.includes(track.id);
     const audio = playback.audio;
     const playing = !audio.paused && !audio.ended;
-    const downloadDisabled = track ? !(track.source === 'youtube' && !track.downloadPath) : true;
+    const downloadDisabled = !(track.source === 'youtube' && !track.downloadPath);
 
     const handleCreatePlaylist = async () => {
         if (!playlistName.trim()) return;

@@ -3,7 +3,7 @@ import { useAppContext } from '../context';
 import { normalizeSuggestions } from '../utils';
 
 export function SearchPage() {
-    const { data, playTracks, importFiles } = useAppContext();
+    const { data, playTracks, refresh } = useAppContext();
     const [query, setQuery] = useState('');
     const [results, setResults] = useState<Array<{ id: string; source: string; title: string; artist: string; duration?: number; artwork?: string; videoId?: string }>>([]);
     const [suggestions, setSuggestions] = useState<string[]>([]);
@@ -37,14 +37,13 @@ export function SearchPage() {
         try {
             const r = await window.mochi.search(q);
             setResults(r as any);
-            // Add to library
-            await window.mochi.library(); // refresh after search
-            importFiles(); // no-op, just for refresh
+            // Search results are added to the library by the main process; refresh local data
+            await refresh();
         } catch (err) {
             setSearchError((err as Error).message);
             setResults([]);
         } finally { setSearching(false); }
-    }, [query, importFiles]);
+    }, [query, refresh]);
 
     const handleKeyDown = useCallback((e: React.KeyboardEvent<HTMLInputElement>) => {
         if (e.key === 'Escape') { setSuggestions([]); setSuggestIndex(-1); return; }

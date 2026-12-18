@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useCallback, useRef, useEffect } from 'react';
+import { createContext, useContext, useState, useCallback, useRef, useEffect, useReducer } from 'react';
 import type { ReactNode } from 'react';
 import type { LibraryData, Track, AppSettings } from './types';
 import { PlaybackController } from './hooks/usePlayback';
@@ -22,6 +22,7 @@ interface AppCtx {
     closePlayer: () => void;
     playTracks: (tracks: Track[], index?: number) => void;
     importFiles: () => Promise<void>;
+    refresh: () => Promise<void>;
     likeTrack: (id: string) => Promise<void>;
     createPlaylist: (name: string) => Promise<string | null>;
     addTrackToPlaylist: (pid: string, tid: string) => Promise<void>;
@@ -54,6 +55,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }, []);
 
     const [playbackState, setPlaybackState] = useState<PlaybackController | null>(null);
+    const [, forceRender] = useReducer((x: number) => x + 1, 0);
 
     // Initialize playback controller once audio element is mounted
     useEffect(() => {
@@ -64,6 +66,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
         });
         setPlaybackState(p);
     // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [playbackState]);
+
+    // Re-render on controller state changes (loading, error, pause, timeupdate)
+    useEffect(() => {
+        if (!playbackState) return;
+        const onChange = () => forceRender();
+        playbackState.addEventListener('change', onChange);
+        return () => playbackState.removeEventListener('change', onChange);
     }, [playbackState]);
 
     // Sync settings changes to playback
@@ -148,6 +158,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
             navigate, setFilter, setSelectedPlaylist: setSelectedPlaylistId,
             openPlayer: () => setPlayerOpen(true),
             closePlayer: () => setPlayerOpen(false),
+            refresh,
             playTracks, importFiles, likeTrack, createPlaylist,
             addTrackToPlaylist, removeTrackFromPlaylist, deletePlaylist,
             saveSettings, downloadTrack,

@@ -3,7 +3,7 @@ import { useAppContext } from '../context';
 import { frequencies } from '../hooks/usePlayback';
 
 export function SettingsPage() {
-    const { data, saveSettings, importFiles } = useAppContext();
+    const { data, saveSettings, importFiles, playback } = useAppContext();
     const [eqValues, setEqValues] = useState<number[]>(() => [...(data.settings?.eq ?? [0, 0, 0, 0, 0, 0])]);
     const [versionInfo, setVersionInfo] = useState<{ version: string; platform: string } | null>(null);
     const [diagLog, setDiagLog] = useState<string[]>([]);
@@ -14,18 +14,15 @@ export function SettingsPage() {
         window.mochi.version().then(setVersionInfo).catch(() => {});
     }, []);
 
-    // Poll audio diagnostics
+    // Poll audio diagnostics — RMS measured after decode and equalizer, before the device
     useEffect(() => {
         const el = document.getElementById('mochi-audio') as HTMLAudioElement | null;
         const interval = setInterval(() => {
-            if (el) {
-                setDiagAudioState(el.paused ? 'Jeda' : 'Berjalan');
-            }
-            // Level from AudioContext analyser is complex here; show placeholder
-            setDiagAudioLevel('0.00000');
-        }, 1000);
+            if (el) setDiagAudioState(el.paused ? 'Jeda' : 'Berjalan');
+            setDiagAudioLevel((playback?.signalLevel() ?? 0).toFixed(5));
+        }, 250);
         return () => clearInterval(interval);
-    }, []);
+    }, [playback]);
 
     // Diagnostics log
     useEffect(() => {
